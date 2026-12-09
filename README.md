@@ -1,25 +1,37 @@
 # tasteled-qa
 
-[![ci](https://github.com/Chevis-Zhou/tasteled-qa/actions/workflows/ci.yml/badge.svg)](https://github.com/Chevis-Zhou/tasteled-qa/actions/workflows/ci.yml)
+Catch placeholder copy, mobile overflow, and accessibility failures before a site goes live. `tasteled-qa` crawls a URL or build folder in Chromium and returns a **PASS**, **WARN**, or **FAIL** verdict you can use in CI.
 
-The QA gate every [TasteLed](https://tasteled.com) client site has to pass before it goes live, packaged so you can run it on yours.
+The HTML report shows the failed checks and includes full-page screenshots at 390, 768, 1440, and 1920 px. This CLI comes from the QA gate used on [TasteLed](https://tasteled.com) client sites.
 
-Point it at a build folder or a URL. It crawls the site, opens every page in a real browser, and gives you a verdict: **PASS**, **WARN** or **FAIL**. You also get an HTML report with full-page screenshots at four widths.
+## Quick start
+
+Requires Node.js 20 or later. Run this from your site's project directory and replace `./out` with your build folder or a URL.
 
 ```bash
-npx playwright install chromium   # once
+npx --package=tasteled-qa -- playwright install chromium
 npx tasteled-qa ./out
 ```
 
-```
-  ✗ placeholder-text: Placeholder token "Lorem ipsum" found in shipped text.  /pricing
-  ✗ images: <img src="/team.jpg"> has no alt attribute (use alt="" if it is decorative).  /about
-  ✗ layout-horizontal-overflow: Horizontal scroll at 390px (page 412px wide).  /
-  ! title-meta-h1: Meta description is 210 chars; search results truncate near 160.  /
+To see a failure report, clone this repo and run the shipped test page from the parent directory:
 
-FAIL  3 failure(s), 1 warning(s)
+```bash
+git clone https://github.com/Chevis-Zhou/tasteled-qa.git
+npx tasteled-qa ./tasteled-qa/test/fixtures/fail --no-lighthouse --no-external
+```
+
+Excerpt from a run on that test page:
+
+```
+  ✗ placeholder-text: Placeholder token "Lorem ipsum" found in shipped text.
+  ✗ images: <img src="/missing-photo.jpg"> has no alt attribute (use alt="" if it is decorative).
+  ✗ layout-horizontal-overflow: Horizontal scroll at 390px (page 2408px wide).
+
+FAIL  22 failure(s), 4 warning(s)
 Report: qa-report/report.html
 ```
+
+<!-- Demo media goes here. Record the fixture run, then open the report and show the 390 px screenshot alongside the layout finding. -->
 
 ## What it checks
 
@@ -130,7 +142,7 @@ That second part is what [TasteLed](https://tasteled.com) sells. This part is fr
 
 ## Requirements
 
-Node 20+. Chromium via Playwright (`npx playwright install chromium`).
+Node.js 20 or later, with Chromium installed through Playwright as shown in [Quick start](#quick-start).
 
 ## Licence
 
